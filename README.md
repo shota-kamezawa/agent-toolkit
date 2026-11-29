@@ -1,0 +1,83 @@
+# agent-toolkit
+
+Antigravity や Claude Code 向けのカスタムフック・スキルを管理する個人用モノレポです。  
+各パッケージは `packages/<name>/` 配下で自己完結しており、[APM (Microsoft Agent Package Manager)](https://github.com/microsoft/apm) および Antigravity ネイティブプラグインの双方で導入しやすい構成を採用しています。
+
+## ディレクトリ構成
+
+```text
+agent-toolkit/
+├── packages/
+│   └── <package-name>/   # 自己完結した各フック／スキルパッケージ
+├── tests/                # 自動テスト
+├── LICENSE
+└── README.md
+```
+
+## 命名規則
+
+パッケージ名のプレフィックスで対象エージェントを判別します。
+
+| プレフィックス | 対象 | 例 |
+| :--- | :--- | :--- |
+| なし | 共通（エージェント非依存） | `code-review`, `git-workflow` |
+| `agy-` | Antigravity 専用 | `agy-prevent-sleep` |
+| `claude-` | Claude Code 専用 | `claude-notify` |
+
+## パッケージ一覧
+
+| パッケージ | 対象 | 種別 | 概要 |
+| :--- | :--- | :--- | :--- |
+| *(今後追加)* | - | - | - |
+
+## 端末への導入方針
+
+### 1. スキル・Claude Code 向けフック（APM）
+
+共通スキル、Antigravity 向けスキル、Claude Code 向けフック／スキルは `apm install -g` でサブディレクトリ単位に導入できます。
+
+```bash
+# 例: 共通スキルを Antigravity と Claude Code にグローバル導入
+apm install -g --target antigravity,claude shota-kamezawa/agent-toolkit/packages/<package-name>
+
+# 例: Claude Code 専用パッケージをグローバル導入
+apm install -g --target claude shota-kamezawa/agent-toolkit/packages/claude-<name>
+```
+
+### 2. Antigravity グローバルフック（ネイティブプラグイン + `plugins.json`）
+
+`apm 0.39.1` 時点では `antigravity` ターゲットのユーザーグローバル（`-g`）導入は `skills` のみ対応しており、`hooks` / `instructions` はスキップされます。  
+そのため、Antigravity 向けフックを含むパッケージは **Antigravity ネイティブプラグイン形式**（`plugin.json` + ルート直下の `hooks.json`）で提供し、`~/.gemini/config/plugins.json` から本リポジトリの `packages/` を参照する方式を推奨します（将来の APM 対応に備え、`apm.yml` + `.apm/hooks/` も併設します）。
+
+```json
+{
+  "entries": [
+    {
+      "path": "~/repos/agent-toolkit/packages",
+      "include_only": [
+        "agy-prevent-sleep"
+      ]
+    }
+  ]
+}
+```
+
+> [!NOTE]
+> `plugins.json` で登録したプラグインは Antigravity の Customizations 画面から個別に有効／無効を切り替えられ、リポジトリを `git pull` するだけで最新版へ追従できます。
+
+## 新規パッケージの追加ガイドライン
+
+1. `packages/<name>/` を命名規則に沿って作成し、パッケージ外の相対パスに依存しない自己完結構成にする。
+2. `apm.yml` とパッケージ固有の `README.md` を配置する。
+3. Antigravity 向けフックを含む場合は、ルート直下に `plugin.json` と `hooks.json`、あわせて `.apm/hooks/*.json` を配置する。
+4. テストを `tests/` に追加し、実行環境標準のランタイムでパスすることを確認する。
+
+## テストの実行
+
+```bash
+/usr/bin/python3 -m unittest discover -s tests -v
+```
+
+## ライセンス
+
+[MIT License](./LICENSE)
