@@ -44,16 +44,32 @@ apm install -g --target antigravity,claude shota-kamezawa/agent-toolkit/packages
 apm install -g --target claude shota-kamezawa/agent-toolkit/packages/claude-<name>
 ```
 
-### 2. Antigravity グローバルフック（ネイティブプラグイン + `plugins.json`）
+### 2. Antigravity グローバルフック（ネイティブプラグイン）
 
 `apm 0.39.1` 時点では `antigravity` ターゲットのユーザーグローバル（`-g`）導入は `skills` のみ対応しており、`hooks` / `instructions` はスキップされます。  
-そのため、Antigravity 向けフックを含むパッケージは **Antigravity ネイティブプラグイン形式**（`plugin.json` + ルート直下の `hooks.json`）で提供し、`~/.gemini/config/plugins.json` から本リポジトリの `packages/` を参照する方式を推奨します（将来の APM 対応に備え、`apm.yml` + `.apm/hooks/` も併設します）。
+そのため、Antigravity 向けフックを含むパッケージは **Antigravity ネイティブプラグイン形式**（`plugin.json` + ルート直下の `hooks.json`）で提供しています（将来の APM 対応に備え、`apm.yml` + `.apm/hooks/` も併設します）。
+
+#### 方法 A: `agy` CLI で直接インストール（推奨・クローン不要）
+
+Antigravity CLI（`agy`）を導入している場合は、GitHub のサブディレクトリ URL を指定して 1 コマンドで `~/.gemini/config/plugins/<package-name>/` に導入できます。
+
+```bash
+agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/packages/<package-name>
+```
+
+#### 方法 B: ローカルへクローンして `plugins.json` で参照（開発・`git pull` 追従向け）
+
+リポジトリを手元で編集・検証したい場合や `agy` CLI を使わない場合は、任意の場所へクローンしたうえで `~/.gemini/config/plugins.json` から `packages/` を参照します（クローン先のパスやディレクトリ名は任意です）。
+
+```bash
+git clone https://github.com/shota-kamezawa/agent-toolkit.git /path/to/agent-toolkit
+```
 
 ```json
 {
   "entries": [
     {
-      "path": "/Users/<username>/repos/agent-toolkit/packages",
+      "path": "/path/to/agent-toolkit/packages",
       "include_only": [
         "agy-prevent-sleep"
       ]
@@ -63,16 +79,15 @@ apm install -g --target claude shota-kamezawa/agent-toolkit/packages/claude-<nam
 ```
 
 > [!IMPORTANT]
-> `entries[].path` は絶対パスで指定してください。現行の Antigravity ローダーでは `~/` 表記が展開されず、プラグインが認識されません。
+> `entries[].path` は絶対パスで指定してください。現行の Antigravity ローダーでは `~/` 表記が展開されず、プラグインが認識されません。また、方法 A（`agy plugin install`）と方法 B（`plugins.json`）で同一パッケージを併用すると重複するため、どちらか一方を選択してください。
 
-> [!NOTE]
-> `plugins.json` で登録したプラグインは Antigravity の Customizations 画面から個別に有効／無効を切り替えられ、リポジトリを `git pull` するだけで最新版へ追従できます。
+導入後は Antigravity の Customizations 画面からプラグイン単位で有効／無効を切り替えられます。方法 B ではリポジトリを `git pull` するだけで最新版へ追従できます。
 
 ## 新規パッケージの追加ガイドライン
 
 1. `packages/<name>/` を命名規則に沿って作成し、パッケージ外の相対パスに依存しない自己完結構成にする。
 2. `apm.yml` とパッケージ固有の `README.md` を配置する。
-3. Antigravity 向けフックを含む場合は、ルート直下に `plugin.json` と `hooks.json`、あわせて `.apm/hooks/*.json` を配置する。
+3. Antigravity 向けフックを含む場合は、ルート直下に `plugin.json` と `hooks.json`、あわせて `.apm/hooks/*.json` を配置し、`agy plugin validate --strict packages/<name>` で検証する。
 4. テストを `tests/` に追加し、実行環境標準のランタイムでパスすることを確認する。
 
 ## テストの実行
