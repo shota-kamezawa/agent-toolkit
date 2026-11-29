@@ -86,9 +86,10 @@ git clone https://github.com/shota-kamezawa/agent-toolkit.git /path/to/agent-too
 ## 新規パッケージの追加ガイドライン
 
 1. `packages/<name>/` を命名規則に沿って作成し、パッケージ外の相対パスに依存しない自己完結構成にする。
-2. `apm.yml` とパッケージ固有の `README.md` を配置する。
-3. Antigravity 向けフックを含む場合は、ルート直下に `plugin.json` と `hooks.json`、あわせて `.apm/hooks/*.json` を配置し、`agy plugin validate --strict packages/<name>` で検証する。
-4. テストを `tests/` に追加し、実行環境標準のランタイムでパスすることを確認する。
+2. 原則として外部依存（サードパーティパッケージや追加ランタイム等）は導入せず、実行環境標準のランタイムおよび標準ライブラリのみで実装する。
+3. `apm.yml` とパッケージ固有の `README.md` を配置する。
+4. Antigravity 向けフックを含む場合は、ルート直下に `plugin.json` と `hooks.json`、あわせて `.apm/hooks/*.json` を配置し、`agy plugin validate --strict packages/<name>` で検証する。
+5. テストを `tests/` に追加し、実行環境標準のランタイムでパスすることを確認する。
 
 ## テストの実行
 
