@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  test:
+    name: Test & Validate (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Inspect system Python version
+        run: /usr/bin/python3 --version
+
+      - name: Validate JSON files
+        run: |
+          /usr/bin/python3 -c '
+          import json
+          from pathlib import Path
+
+          files = sorted(Path("packages").rglob("*.json"))
+          if not files:
+              raise SystemExit("No JSON files found under packages/")
+          for path in files:
+              json.loads(path.read_text(encoding="utf-8"))
+              print(f"OK: {path}")
+          '
+
+      - name: Validate Python syntax
+        run: |
+          /usr/bin/python3 -c '
+          import py_compile
+          import tempfile
+          from pathlib import Path
+
+          files = sorted(
+              path
+              for root in (Path("packages"), Path("tests"))
+              if root.exists()
+              for path in root.rglob("*.py")
+          )
+          if not files:
+              raise SystemExit("No Python files found under packages/ or tests/")
+          with tempfile.TemporaryDirectory() as tmpdir:
+              tmp = Path(tmpdir)
+              for idx, path in enumerate(files):
+                  py_compile.compile(str(path), cfile=str(tmp / f"{idx}.pyc"), doraise=True)
+                  print(f"OK: {path}")
+          '
+
+      - name: Run unit and integration tests
+        run: /usr/bin/python3 -m unittest discover -s tests -v
+
+  ci-result:
+    name: CI
+    needs:
+      - test
+    if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - name: Fail when any required job failed or was cancelled
+        run: exit 1
