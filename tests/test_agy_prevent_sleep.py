@@ -333,7 +333,7 @@ class TestMacOSLiveIntegration(unittest.TestCase):
         env["AGY_PREVENT_SLEEP_PID_DIR"] = str(self.pid_dir)
         env.update(extra_env)
         proc = subprocess.run(
-            ["/usr/bin/python3", str(SCRIPT_PATH)],
+            [sys.executable, str(SCRIPT_PATH)],
             input=json.dumps(payload),
             capture_output=True,
             text=True,
@@ -472,7 +472,7 @@ class TestMacOSLiveIntegration(unittest.TestCase):
         )
         procs = [
             subprocess.Popen(
-                ["/usr/bin/python3", str(SCRIPT_PATH)],
+                [sys.executable, str(SCRIPT_PATH)],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
