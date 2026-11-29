@@ -1,0 +1,34 @@
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: mise x -- gitleaks git --pre-commit --staged --redact --verbose
+    jactionlint:
+      glob: ".github/**"
+      run: mise x -- jactionlint
+    shellcheck:
+      glob: "*.sh"
+      run: mise x -- shellcheck {staged_files}
+    json-validate:
+      glob: "packages/**/*.json"
+      run: |
+        /usr/bin/python3 -c '
+        import json, pathlib, sys
+        for p in sys.argv[1:]:
+            json.loads(pathlib.Path(p).read_text(encoding="utf-8"))
+        ' {staged_files}
+    python-syntax:
+      glob: "*.py"
+      run: |
+        /usr/bin/python3 -c '
+        import pathlib, py_compile, sys, tempfile
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = pathlib.Path(tmpdir)
+            for idx, p in enumerate(sys.argv[1:]):
+                py_compile.compile(p, cfile=str(tmp / f"{idx}.pyc"), doraise=True)
+        ' {staged_files}
+
+pre-push:
+  commands:
+    unit-test:
+      run: /usr/bin/python3 -m unittest discover -s tests -v
