@@ -1,0 +1,11 @@
+name: agy-prevent-sleep
+version: 0.1.0
+description: Prevent macOS idle sleep and AC DarkWake re-sleep while an Antigravity agent turn is active.
+author: Shota Kamezawa
+license: MIT
+targets:
+  - antigravity
+dependencies:
+  apm: []
+  mcp: []
+scripts: {}

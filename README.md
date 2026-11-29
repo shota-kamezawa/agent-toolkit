@@ -28,7 +28,7 @@ agent-toolkit/
 
 | パッケージ | 対象 | 種別 | 概要 |
 | :--- | :--- | :--- | :--- |
-| *(今後追加)* | - | - | - |
+| [`agy-prevent-sleep`](./packages/agy-prevent-sleep/) | Antigravity | Hook (macOS) | エージェント実行中の macOS アイドルスリープおよび AC DarkWake 再スリープを防止 |
 
 ## 端末への導入方針
 

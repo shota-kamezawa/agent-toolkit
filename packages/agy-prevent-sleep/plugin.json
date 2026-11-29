@@ -1,0 +1,14 @@
+{
+  "name": "agy-prevent-sleep",
+  "displayName": "Prevent Sleep (macOS)",
+  "version": "0.1.0",
+  "description": "Prevent macOS idle sleep and AC DarkWake re-sleep while an Antigravity agent turn is active.",
+  "author": {
+    "name": "Shota Kamezawa",
+    "url": "https://github.com/shota-kamezawa"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shota-kamezawa/agent-toolkit"
+  }
+}
