@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# APM local artifacts
+apm_modules/
+.apm-local/
+build/
+dist/
