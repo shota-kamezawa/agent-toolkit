@@ -86,16 +86,45 @@ git clone https://github.com/shota-kamezawa/agent-toolkit.git /path/to/agent-too
 ## 新規パッケージの追加ガイドライン
 
 1. `packages/<name>/` を命名規則に沿って作成し、パッケージ外の相対パスに依存しない自己完結構成にする。
-2. 原則として外部依存（サードパーティパッケージや追加ランタイム等）は導入せず、実行環境標準のランタイムおよび標準ライブラリのみで実装する。
+2. 原則としてプラグイン本体には外部依存（サードパーティパッケージや追加ランタイム等）を導入せず、実行環境標準のランタイムおよび標準ライブラリのみで実装する（リポジトリの開発・CI 検証ツールは `mise.toml` で分離管理する）。
 3. `apm.yml` とパッケージ固有の `README.md` を配置する。
 4. Antigravity 向けフックを含む場合は、ルート直下に `plugin.json` と `hooks.json`、あわせて `.apm/hooks/*.json` を配置し、`agy plugin validate --strict packages/<name>` で検証する。
 5. テストを `tests/` に追加し、実行環境標準のランタイムでパスすることを確認する。
 
-## テストの実行
+## 開発環境セットアップ
+
+開発・検証ツールの管理には [mise](https://mise.jdx.dev/)（2026.11.0 以降）を使用します。
 
 ```bash
-/usr/bin/python3 -m unittest discover -s tests -v
+# mise でロック済みツール（gitleaks / jactionlint / lefthook / shellcheck）をインストール
+mise trust
+mise install
+
+# Git フック（pre-commit / pre-push）を登録
+mise x -- lefthook install
 ```
+
+## テスト・検証の実行
+
+```bash
+# 単体・結合テスト（システム標準 Python）
+/usr/bin/python3 -m unittest discover -s tests -v
+
+# GitHub Actions / Dependabot 検証
+mise x -- jactionlint
+
+# シークレットスキャン
+mise x -- gitleaks git --redact --verbose
+```
+
+## セキュリティ・ワークフロー検証
+
+- **ツールバージョン固定**: `mise.toml`（パッチバージョン固定・`minimum_release_age = "3d"`）+ `mise.lock`（ツール更新後は `mise lock` で同期、CI で `mise lock --check` を検証）
+- **ツール月次自動更新**: `.github/workflows/update-mise.yml`（毎月1日 09:00 JST および手動実行で `mise upgrade --bump --no-global` を実行し、署名済み更新 PR を自動作成。`GITHUB_TOKEN` 作成のため CI は PR 画面で **Approve and run** を承認して実行）
+- **GitHub Actions 依存固定**: `.github/workflows/actions.lock`（ワークフロー変更後は `gh actions-lock` を実行）+ `.github/dependabot.yml`（月次・3 日クールダウン）
+- **Git フック（`lefthook.yml`）**:
+  - `pre-commit`: `gitleaks` / `jactionlint` / `shellcheck` / JSON 検証 / Python 構文検証
+  - `pre-push`: `/usr/bin/python3 -m unittest discover -s tests -v`
 
 ## ライセンス
 

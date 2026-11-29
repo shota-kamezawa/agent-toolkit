@@ -14,6 +14,46 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  lint:
+    name: Lint & Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify actions.lock
+        uses: github/gh-actions-lock@verify/v0.5.1
+
+      - name: Setup mise tools
+        uses: jdx/mise-action@v5.3.0
+        with:
+          minimum_release_age: "3d"
+
+      - name: Verify mise.lock
+        run: mise lock --check
+
+      - name: Lint GitHub Actions & Dependabot
+        run: jactionlint
+
+      - name: Lint shell scripts with shellcheck
+        shell: bash
+        run: |
+          mapfile -d '' -t sh_files < <(find . -path './.git' -prune -o -type f -name '*.sh' -print0)
+          if [ "${#sh_files[@]}" -eq 0 ]; then
+            echo "No shell scripts found; skipping shellcheck."
+            exit 0
+          fi
+          shellcheck "${sh_files[@]}"
+
+      - name: Scan secrets with gitleaks
+        run: gitleaks git --redact --verbose
+
   test:
     name: Test & Validate (macOS)
     runs-on: macos-latest
@@ -22,7 +62,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -71,6 +111,7 @@ jobs:
   ci-result:
     name: CI
     needs:
+      - lint
       - test
     if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     runs-on: ubuntu-slim
