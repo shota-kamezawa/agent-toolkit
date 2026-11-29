@@ -38,7 +38,7 @@ Antigravity のエージェントターン実行中（バックグラウンド�
 {
   "entries": [
     {
-      "path": "~/repos/agent-toolkit/packages",
+      "path": "/Users/<username>/repos/agent-toolkit/packages",
       "include_only": [
         "agy-prevent-sleep"
       ]
@@ -46,6 +46,9 @@ Antigravity のエージェントターン実行中（バックグラウンド�
   ]
 }
 ```
+
+> [!IMPORTANT]
+> `entries[].path` は絶対パスで指定してください。現行の Antigravity ローダーでは `~/` 表記が展開されず、プラグインが認識されません。
 
 登録後、Antigravity の Customizations 画面に `Prevent Sleep (macOS)`（`agy-prevent-sleep`）が表示され、有効／無効を切り替えられます。
 

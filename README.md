@@ -53,7 +53,7 @@ apm install -g --target claude shota-kamezawa/agent-toolkit/packages/claude-<nam
 {
   "entries": [
     {
-      "path": "~/repos/agent-toolkit/packages",
+      "path": "/Users/<username>/repos/agent-toolkit/packages",
       "include_only": [
         "agy-prevent-sleep"
       ]
@@ -61,6 +61,9 @@ apm install -g --target claude shota-kamezawa/agent-toolkit/packages/claude-<nam
   ]
 }
 ```
+
+> [!IMPORTANT]
+> `entries[].path` は絶対パスで指定してください。現行の Antigravity ローダーでは `~/` 表記が展開されず、プラグインが認識されません。
 
 > [!NOTE]
 > `plugins.json` で登録したプラグインは Antigravity の Customizations 画面から個別に有効／無効を切り替えられ、リポジトリを `git pull` するだけで最新版へ追従できます。
