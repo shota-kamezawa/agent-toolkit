@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>プレゼンテーションタイトル</title>
+  <style>
+    /* =========================================================
+       Self-Contained Presentation Styles (Zero External CDN)
+       Works identically in side-pane previews, offline browsers,
+       static hosting, and headless Chromium PDF export.
+    ========================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      background: var(--background, #e2e8f0);
+      color: var(--foreground, #0f172a);
+      user-select: none;
+    }
+    h1, h2, h3, p, ul, ol { margin: 0; }
+    ul { padding: 0; list-style: none; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Shell UI (Standalone Browser & Side-Pane Preview) */
+    .topbar {
+      height: 46px;
+      flex-shrink: 0;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border, #cbd5e1);
+      background: var(--card, #ffffff);
+      font-size: 12px;
+      gap: 12px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .topbar-title {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--background, #f1f5f9);
+      border: 1px solid var(--border, #cbd5e1);
+      color: var(--muted-foreground, #475569);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border, #cbd5e1);
+      background: var(--background, #f8fafc);
+      color: var(--foreground, #0f172a);
+      font-size: 12px;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .btn:hover { opacity: 0.82; }
+    .btn-primary {
+      background: var(--primary, #4f46e5);
+      color: var(--primary-foreground, #ffffff);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .topbar-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border, #cbd5e1);
+      margin: 0 2px;
+    }
+    .progress-track {
+      height: 2px;
+      width: 100%;
+      background: var(--border, #cbd5e1);
+      flex-shrink: 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary, #4f46e5);
+      transition: width 0.2s ease;
+    }
+
+    /* Stage & 16:9 Logical Scaler (1280x720) */
+    #stage-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .deck-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .slide-scaler {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* Slide Base */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 54px 72px 38px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22);
+    }
+    .slide.active { display: flex; }
+
+    /* =========================================================
+       Presentation Palette: Refined Light (Default) & Dark Toggle
+       Unified Primary (#4f46e5) + Restrained Semantic Accents
+    ========================================================== */
+    .canvas-light .slide {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+    }
+    .canvas-light .slide-dark {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #1e1b4b 100%);
+      color: #f8fafc;
+      border: none;
+    }
+    .canvas-light .t-muted { color: #475569; }
+    .canvas-light .t-subtle { color: #64748b; }
+    .canvas-light .t-accent { color: #4338ca; }
+    .canvas-light .t-good { color: #047857; }
+    .canvas-light .t-warn { color: #b45309; }
+    .canvas-light .t-bad { color: #be123c; }
+    .canvas-light .surf { background: #f8fafc; border: 1px solid #e2e8f0; }
+    .canvas-light .surf-plain { background: #f8fafc; }
+    .canvas-light .surf-accent { background: #eef2ff; border: 1px solid #c7d2fe; }
+    .canvas-light .surf-decision { background: #eef2ff; border: 2px solid #4f46e5; }
+    .canvas-light .surf-good { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .canvas-light .surf-warn { background: #fffbeb; border: 1px solid #fde68a; }
+    .canvas-light .surf-bad { background: #fff1f2; border: 1px solid #fecdd3; }
+    .canvas-light .divider { border-color: #e2e8f0; }
+    .canvas-light .chip { background: #eef2ff; color: #3730a3; }
+    .canvas-light .chip-dark { background: #4f46e5; color: #ffffff; }
+    .canvas-light .chip-good { background: #dcfce7; color: #166534; }
+    .canvas-light .chip-muted { background: #f1f5f9; color: #334155; }
+    .canvas-light .svg-ink { fill: #0f172a; }
+    .canvas-light .svg-muted { fill: #475569; }
+    .canvas-light .svg-accent-text { fill: #3730a3; }
+    .canvas-light .svg-good-text { fill: #047857; }
+    .canvas-light .svg-warn-text { fill: #b45309; }
+    .canvas-light .svg-panel { fill: #f8fafc; stroke: #cbd5e1; }
+    .canvas-light .svg-accent-box { fill: #eef2ff; stroke: #4f46e5; }
+    .canvas-light .svg-good-box { fill: #f0fdf4; stroke: #86efac; }
+    .canvas-light .svg-track { fill: #e2e8f0; }
+
+    .canvas-dark .slide {
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #1e293b;
+    }
+    .canvas-dark .slide-dark {
+      background: linear-gradient(135deg, #020617 0%, #0f172a 58%, #1e1b4b 100%);
+      color: #f8fafc;
+      border: 1px solid #312e81;
+    }
+    .canvas-dark .t-muted { color: #cbd5e1; }
+    .canvas-dark .t-subtle { color: #94a3b8; }
+    .canvas-dark .t-accent { color: #a5b4fc; }
+    .canvas-dark .t-good { color: #6ee7b7; }
+    .canvas-dark .t-warn { color: #fcd34d; }
+    .canvas-dark .t-bad { color: #fda4af; }
+    .canvas-dark .surf { background: #1e293b; border: 1px solid #334155; }
+    .canvas-dark .surf-plain { background: #1e293b; }
+    .canvas-dark .surf-accent { background: rgba(79, 70, 229, 0.22); border: 1px solid rgba(129, 140, 248, 0.4); }
+    .canvas-dark .surf-decision { background: rgba(79, 70, 229, 0.28); border: 2px solid #818cf8; }
+    .canvas-dark .surf-good { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.38); }
+    .canvas-dark .surf-warn { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.38); }
+    .canvas-dark .surf-bad { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(251, 113, 133, 0.38); }
+    .canvas-dark .divider { border-color: #334155; }
+    .canvas-dark .chip { background: rgba(99, 102, 241, 0.28); color: #e0e7ff; }
+    .canvas-dark .chip-dark { background: #6366f1; color: #ffffff; }
+    .canvas-dark .chip-good { background: rgba(16, 185, 129, 0.25); color: #a7f3d0; }
+    .canvas-dark .chip-muted { background: #334155; color: #e2e8f0; }
+    .canvas-dark .svg-ink { fill: #f1f5f9; }
+    .canvas-dark .svg-muted { fill: #cbd5e1; }
+    .canvas-dark .svg-accent-text { fill: #c7d2fe; }
+    .canvas-dark .svg-good-text { fill: #6ee7b7; }
+    .canvas-dark .svg-warn-text { fill: #fcd34d; }
+    .canvas-dark .svg-panel { fill: #1e293b; stroke: #475569; }
+    .canvas-dark .svg-accent-box { fill: #1e1b4b; stroke: #818cf8; }
+    .canvas-dark .svg-good-box { fill: #064e3b; stroke: #34d399; }
+    .canvas-dark .svg-track { fill: #334155; }
+
+    /* Typography & Layout Primitives */
+    .h-title {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+    .page-foot {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-size: 14px;
+    }
+    .page-foot-split {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+    }
+    .body-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+      margin: 18px 0 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .card { border-radius: 16px; padding: 24px 28px; }
+
+    /* Causal Band (Premise -> Decision -> Result) */
+    .row-band {
+      border-radius: 14px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .row-label {
+      width: 144px;
+      flex-shrink: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .row-body {
+      flex: 1;
+      font-size: 22px;
+      line-height: 1.45;
+    }
+
+    /* Left-Bar Emphasis & Comparison (Card-Free) */
+    .left-bar { border-left: 6px solid #4f46e5; padding-left: 24px; }
+    .left-bar-good { border-left: 6px solid #059669; padding-left: 22px; }
+    .left-bar-warn { border-left: 6px solid #d97706; padding-left: 22px; }
+    .left-bar-bad { border-left: 6px solid #e11d48; padding-left: 22px; }
+
+    /* Borderless KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 20px;
+    }
+    .canvas-dark .kpi-strip { border-color: #334155; }
+    .kpi-value {
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .kpi-label {
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Cover & Chapter Decorations */
+    .cover-accent-bar {
+      width: 72px;
+      height: 6px;
+      border-radius: 3px;
+      background: #818cf8;
+    }
+    .cover-title {
+      font-size: 58px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+    }
+    .cover-subtitle {
+      font-size: 24px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+    .chapter-num {
+      font-size: 84px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    .chapter-bar {
+      width: 88px;
+      height: 6px;
+      border-radius: 3px;
+      margin: 22px 0 26px;
+    }
+    .chapter-title {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.22;
+      color: #ffffff;
+    }
+
+    /* Editorial Agenda List (No Card Overload) */
+    .agenda-row {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      padding: 28px 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .agenda-row:first-child { border-top: 1px solid #e2e8f0; }
+    .canvas-dark .agenda-row { border-color: #334155; }
+    .agenda-num {
+      font-size: 46px;
+      font-weight: 800;
+      width: 76px;
+      flex-shrink: 0;
+    }
+    .agenda-text {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    /* Speaker Notes Drawer */
+    .notes-panel {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border, #cbd5e1);
+      background: var(--card, #ffffff);
+      padding: 12px 20px;
+      font-size: 14px;
+    }
+    .notes-panel.hidden { display: none; }
+    .notes-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground, #475569);
+    }
+    .notes-body {
+      color: var(--foreground, #0f172a);
+      line-height: 1.55;
+    }
+
+    /* Grid Overview Modal */
+    .grid-overlay {
+      display: none;
+      position: fixed;
+      inset: 46px 0 0 0;
+      z-index: 40;
+      overflow-y: auto;
+      padding: 24px;
+      background: var(--background, #f1f5f9);
+    }
+    .grid-overlay.open { display: block; }
+    .grid-wrap { max-width: 1180px; margin: 0 auto; }
+    .grid-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .thumb-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border, #cbd5e1);
+    }
+    .thumb-card.current {
+      outline: 2px solid var(--primary, #4f46e5);
+      border-color: var(--primary, #4f46e5);
+    }
+    .thumb-inner {
+      width: 1280px;
+      height: 720px;
+      transform-origin: top left;
+      pointer-events: none;
+    }
+    .thumb-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted-foreground, #475569);
+      padding: 6px 2px 0;
+      gap: 8px;
+    }
+    .thumb-label span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       PDF Print Export: Exact 16:9 (1280x720 @ 96dpi = 13.3333in x 7.5in)
+    ========================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        width: 1280px !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      #stage-shell, .deck-viewport {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      .slide-scaler {
+        transform: none !important;
+        width: 1280px !important;
+        height: auto !important;
+      }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: page !important;
+        page-break-after: always !important;
+      }
+      .slide:last-child {
+        break-after: auto !important;
+        page-break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Control Bar -->
+  <header class="no-print topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">プレゼンテーションタイトル</span>
+      <span id="slide-counter" class="mono topbar-badge">1 / 6</span>
+      <span id="time-badge" class="topbar-badge">目安 0:30</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-prev" class="btn" title="前のスライド (←)">←</button>
+      <button id="btn-next" class="btn" title="次のスライド (→ / Space)">→</button>
+      <span class="topbar-sep"></span>
+      <button id="btn-grid" class="btn" title="一覧表示 (G)">一覧</button>
+      <button id="btn-notes" class="btn" title="スピーカーノート (N)">ノート</button>
+      <button id="btn-theme" class="btn" title="スライド背景切替 (T)">スライド: ライト</button>
+      <button id="btn-print" class="btn btn-primary" title="PDF出力 / 印刷">PDF出力</button>
+    </div>
+  </header>
+
+  <div class="no-print progress-track">
+    <div id="progress-bar" class="progress-fill" style="width: 16.67%"></div>
+  </div>
+
+  <!-- Main Stage -->
+  <main id="stage-shell">
+    <div id="deck-viewport" class="deck-viewport canvas-light">
+      <div id="slide-scaler" class="slide-scaler">
+
+        <!-- =========================================================
+             SLIDE 1: COVER
+        ========================================================== -->
+        <section class="slide slide-dark" data-time="0:30" data-note="導入の話し方メモをここに記述します。聴衆の前提や本発表のゴールを簡潔に伝えます。">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="cover-accent-bar"></div>
+            <span class="mono" style="font-size:15px; color:#94a3b8;">YYYY-MM-DD</span>
+          </div>
+
+          <div style="margin:auto 0; display:flex; flex-direction:column; gap:26px; position:relative; z-index:2;">
+            <h1 class="cover-title">
+              発表の主題を言い切る<br />
+              <span style="color:#a5b4fc;">メインタイトルのサンプル</span>
+            </h1>
+            <p class="cover-subtitle">
+              対象読者や持ち帰ってほしい判断軸を示すサブタイトル
+            </p>
+          </div>
+
+          <div class="page-foot-split" style="color:#94a3b8; border-top:1px solid rgba(148,163,184,0.2); padding-top:18px;">
+            <span class="mono">発表者名 / 所属・リポジトリ等</span>
+            <span class="mono" style="font-size:14px;">01 / 06</span>
+          </div>
+
+          <!-- Subtle decorative concentric rings -->
+          <svg width="460" height="460" viewBox="0 0 460 460" style="position:absolute; right:-110px; top:-90px; opacity:0.14; pointer-events:none;" aria-hidden="true">
+            <circle cx="230" cy="230" r="210" fill="none" stroke="#818cf8" stroke-width="1.5" />
+            <circle cx="230" cy="230" r="150" fill="none" stroke="#818cf8" stroke-width="1.5" />
+            <circle cx="230" cy="230" r="90" fill="none" stroke="#a5b4fc" stroke-width="1.5" />
+          </svg>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 2: EDITORIAL AGENDA
+        ========================================================== -->
+        <section class="slide" data-time="0:40" data-note="全体像を結論先出しで 3 点に絞って提示します。各章で何を扱うかを見通しよく伝えます。">
+          <h2 class="h-title">本発表で共有する 3 つのポイント</h2>
+
+          <div class="body-area" style="gap:0;">
+            <div class="agenda-row divider">
+              <div class="agenda-num mono t-accent">01</div>
+              <div class="agenda-text">課題の背景と取り組んだ前提条件</div>
+            </div>
+            <div class="agenda-row divider">
+              <div class="agenda-num mono t-good">02</div>
+              <div class="agenda-text">検証結果から見えた重要な判断軸</div>
+            </div>
+            <div class="agenda-row divider">
+              <div class="agenda-num mono t-warn">03</div>
+              <div class="agenda-text">現場へ持ち帰るための実践ステップ</div>
+            </div>
+          </div>
+
+          <div class="page-foot t-subtle mono">02 / 06</div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 3: CHAPTER DIVIDER
+        ========================================================== -->
+        <section class="slide slide-dark" data-time="0:10" data-note="ここから第 1 章に入ります。聴衆の意識を切り替えるためのシンプルな章扉です。">
+          <div></div>
+          <div style="margin:auto 0;">
+            <div class="chapter-num mono" style="color:#a5b4fc;">01</div>
+            <div class="chapter-bar" style="background:#6366f1;"></div>
+            <h2 class="chapter-title">
+              課題の背景と<br />取り組んだ前提条件
+            </h2>
+          </div>
+          <div class="page-foot mono" style="color:#94a3b8;">03 / 06</div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 4: CAUSAL BANDS (PREMISE -> DECISION -> RESULT)
+        ========================================================== -->
+        <section class="slide" data-time="1:00" data-note="事実の陳列を避け、課題・判断・結果の因果構造で 1 メッセージを伝える標準レイアウトです。">
+          <h2 class="h-title">タイトルにスライドの主張を 1 文で言い切る</h2>
+
+          <div class="body-area">
+            <div class="row-band surf-warn">
+              <div class="row-label t-warn">課題・前提</div>
+              <div class="row-body">
+                出発点となった具体的なペインや制約条件を、<br />
+                本文サイズ（18px 以上）で簡潔に記述する。
+              </div>
+            </div>
+
+            <div class="row-band surf-decision" style="padding:26px 28px;">
+              <div class="row-label t-accent" style="font-size:22px;">取った判断</div>
+              <div class="row-body" style="font-size:24px; font-weight:800;">
+                複数案の中から選んだ方針と、その根拠となる判断軸を強調して示す。
+              </div>
+            </div>
+
+            <div class="row-band surf-good">
+              <div class="row-label t-good">得られた結果</div>
+              <div class="row-body">
+                <b>定量・定性の変化</b>や再現可能な学びを 1〜2 行でまとめる。<br />
+                詳細な補足はスピーカーノート（<span class="mono">data-note</span>）へ逃がす。
+              </div>
+            </div>
+          </div>
+
+          <div class="page-foot t-subtle mono">04 / 06</div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 5: BORDERLESS KPI + LEFT-BAR COMPARISON
+        ========================================================== -->
+        <section class="slide" data-time="1:00" data-note="カード枠を増やしすぎず、枠なし KPI と左ライン比較でメリハリをつけたレイアウト例です。">
+          <h2 class="h-title">定量指標とトレードオフを 1 画面で整理する</h2>
+
+          <div class="body-area" style="gap:30px;">
+            <div class="kpi-strip">
+              <div>
+                <div class="kpi-value t-accent mono">3x</div>
+                <div class="kpi-label t-muted">改善した主要メトリクス</div>
+              </div>
+              <div>
+                <div class="kpi-value t-good mono">0</div>
+                <div class="kpi-label t-muted">実行時の外部依存数</div>
+              </div>
+              <div>
+                <div class="kpi-value t-accent mono">100%</div>
+                <div class="kpi-label t-muted">自動検証の通過率</div>
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:36px;">
+              <div class="left-bar-good" style="display:flex; flex-direction:column; gap:18px; padding-top:4px; padding-bottom:4px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                  <span class="t-good" style="font-size:24px; font-weight:800;">得られた効果</span>
+                  <span class="pill chip-good">強み</span>
+                </div>
+                <ul style="display:flex; flex-direction:column; gap:14px; font-size:20px; line-height:1.45;">
+                  <li>• 環境差による表示崩れや手戻りを構造的に防止</li>
+                  <li>• 変更差分をテキストで追跡でき、反復改善しやすい</li>
+                </ul>
+              </div>
+
+              <div class="left-bar-warn" style="display:flex; flex-direction:column; gap:18px; padding-top:4px; padding-bottom:4px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                  <span class="t-warn" style="font-size:24px; font-weight:800;">残る制約・注意点</span>
+                  <span class="pill chip-muted">前提条件</span>
+                </div>
+                <ul style="display:flex; flex-direction:column; gap:14px; font-size:20px; line-height:1.45;">
+                  <li>• 配布前の PDF 目視確認による改行・余白チェックが必要</li>
+                  <li>• 情報量を増やしすぎず 1 スライド 1 メッセージを守る</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-foot t-subtle mono">05 / 06</div>
+        </section>
+
+        <!-- =========================================================
+             SLIDE 6: INLINE SVG DIAGRAM + SUMMARY
+        ========================================================== -->
+        <section class="slide" data-time="0:50" data-note="構造やフローはテキスト羅列ではなくインライン SVG で図解します。ライト／ダーク両対応の CSS クラスを使うことで視認性を保てます。">
+          <h2 class="h-title">まとめ：図解と 3 つの要点で記憶に残す</h2>
+
+          <div class="body-area" style="gap:24px;">
+            <!-- Theme-aware Inline SVG Flow -->
+            <div style="width:100%;">
+              <svg viewBox="0 0 1136 146" width="100%" height="146" style="display:block;" role="img" aria-label="制作から検証までの 3 ステップフロー">
+                <rect x="0" y="8" width="332" height="130" rx="14" class="svg-panel" stroke-width="1.5" />
+                <text x="24" y="46" font-size="18" font-weight="800" class="svg-muted">STEP 1 · 構成</text>
+                <text x="24" y="86" font-size="24" font-weight="800" class="svg-ink">1 スライド 1 主張</text>
+                <text x="24" y="118" font-size="18" class="svg-muted">因果構造で取捨選択する</text>
+
+                <line x1="348" y1="73" x2="388" y2="73" stroke="#6366f1" stroke-width="3" />
+                <polygon points="386,64 402,73 386,82" fill="#6366f1" />
+
+                <rect x="410" y="6" width="332" height="134" rx="14" class="svg-accent-box" stroke-width="2.5" />
+                <text x="434" y="46" font-size="18" font-weight="800" class="svg-accent-text">STEP 2 · 実装</text>
+                <text x="434" y="86" font-size="24" font-weight="800" class="svg-ink">自己完結 HTML</text>
+                <text x="434" y="118" font-size="18" class="svg-accent-text">外部 CDN ゼロ＋16:9 印刷</text>
+
+                <line x1="758" y1="73" x2="798" y2="73" stroke="#059669" stroke-width="3" />
+                <polygon points="796,64 812,73 796,82" fill="#059669" />
+
+                <rect x="820" y="8" width="316" height="130" rx="14" class="svg-good-box" stroke-width="1.5" />
+                <text x="844" y="46" font-size="18" font-weight="800" class="svg-good-text">STEP 3 · 検証</text>
+                <text x="844" y="86" font-size="24" font-weight="800" class="svg-ink">PDF 機械＋目視</text>
+                <text x="844" y="118" font-size="18" class="svg-good-text">枚数・比率・改行を最終確認</text>
+              </svg>
+            </div>
+
+            <div class="grid-3">
+              <div class="left-bar" style="padding-top:4px; padding-bottom:4px;">
+                <div class="mono t-accent" style="font-size:28px; font-weight:800;">01</div>
+                <div style="font-size:20px; font-weight:800; line-height:1.4; margin-top:8px;">要点を 1 文のタイトルに集約</div>
+              </div>
+              <div class="left-bar-good" style="padding-top:4px; padding-bottom:4px;">
+                <div class="mono t-good" style="font-size:28px; font-weight:800;">02</div>
+                <div style="font-size:20px; font-weight:800; line-height:1.4; margin-top:8px;">視覚的な緩急と余白を確保</div>
+              </div>
+              <div class="left-bar-warn" style="padding-top:4px; padding-bottom:4px;">
+                <div class="mono t-warn" style="font-size:28px; font-weight:800;">03</div>
+                <div style="font-size:20px; font-weight:800; line-height:1.4; margin-top:8px;">実 PDF で全ページを最終確認</div>
+              </div>
+            </div>
+
+            <div class="card surf-decision" style="padding:20px 28px;">
+              <p style="font-size:22px; font-weight:800; line-height:1.45;">
+                聴衆に持ち帰ってほしい最終メッセージ（Next Action）をここに明記する。
+              </p>
+            </div>
+          </div>
+
+          <div class="page-foot t-subtle mono">06 / 06</div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Speaker Notes Drawer -->
+  <aside id="notes-panel" class="no-print notes-panel hidden">
+    <div class="notes-head">
+      <span>スピーカーノート（話し方の目安）</span>
+      <span id="notes-time" class="mono"></span>
+    </div>
+    <p id="notes-text" class="notes-body"></p>
+  </aside>
+
+  <!-- Grid Overview Modal -->
+  <div id="grid-overlay" class="no-print grid-overlay">
+    <div class="grid-wrap">
+      <div class="grid-head">
+        <span>全スライド一覧（クリックで移動 / Esc で閉じる）</span>
+        <button id="btn-grid-close" class="btn">閉じる</button>
+      </div>
+      <div id="grid-container" class="grid-cards"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      if (total === 0) return;
+
+      let current = 0;
+      let isDarkCanvas = false;
+      let notesOpen = false;
+      let gridOpen = false;
+
+      const viewport = document.getElementById('deck-viewport');
+      const scaler = document.getElementById('slide-scaler');
+      const counter = document.getElementById('slide-counter');
+      const timeBadge = document.getElementById('time-badge');
+      const progressBar = document.getElementById('progress-bar');
+      const notesPanel = document.getElementById('notes-panel');
+      const notesText = document.getElementById('notes-text');
+      const notesTime = document.getElementById('notes-time');
+      const gridOverlay = document.getElementById('grid-overlay');
+      const gridContainer = document.getElementById('grid-container');
+      const btnTheme = document.getElementById('btn-theme');
+
+      function updateScale() {
+        const rect = viewport.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const scale = Math.min(rect.width / 1280, rect.height / 720);
+        scaler.style.transform = `scale(${scale})`;
+      }
+
+      function render(index) {
+        current = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        counter.textContent = `${current + 1} / ${total}`;
+        progressBar.style.width = `${((current + 1) / total) * 100}%`;
+
+        const activeSlide = slides[current];
+        const t = activeSlide.dataset.time || '0:45';
+        timeBadge.textContent = `目安 ${t}`;
+        notesTime.textContent = `スライド ${current + 1} · 配分目安 ${t}`;
+        notesText.textContent = activeSlide.dataset.note || '';
+        updateScale();
+      }
+
+      function toggleTheme() {
+        isDarkCanvas = !isDarkCanvas;
+        viewport.classList.toggle('canvas-dark', isDarkCanvas);
+        viewport.classList.toggle('canvas-light', !isDarkCanvas);
+        btnTheme.textContent = isDarkCanvas ? 'スライド: ダーク' : 'スライド: ライト';
+        if (gridOpen) buildGrid();
+      }
+
+      function toggleNotes() {
+        notesOpen = !notesOpen;
+        notesPanel.classList.toggle('hidden', !notesOpen);
+        requestAnimationFrame(updateScale);
+      }
+
+      function buildGrid() {
+        gridContainer.innerHTML = '';
+        slides.forEach((slide, idx) => {
+          const wrapper = document.createElement('div');
+
+          const card = document.createElement('div');
+          card.className = `thumb-card ${idx === current ? 'current' : ''} ${isDarkCanvas ? 'canvas-dark' : 'canvas-light'}`;
+
+          const inner = document.createElement('div');
+          inner.className = 'thumb-inner';
+          const clone = slide.cloneNode(true);
+          clone.classList.add('active');
+          clone.style.position = 'relative';
+          clone.style.boxShadow = 'none';
+          clone.style.borderRadius = '0';
+          inner.appendChild(clone);
+          card.appendChild(inner);
+
+          card.addEventListener('click', () => {
+            toggleGrid(false);
+            render(idx);
+          });
+
+          const label = document.createElement('div');
+          label.className = 'thumb-label';
+          const titleEl = slide.querySelector('h1, h2');
+          const titleSpan = document.createElement('span');
+          titleSpan.textContent = `${idx + 1}. ${titleEl ? titleEl.textContent.trim().replace(/\s+/g, ' ') : 'Slide'}`;
+          const timeSpan = document.createElement('span');
+          timeSpan.className = 'mono';
+          timeSpan.textContent = slide.dataset.time || '';
+          label.appendChild(titleSpan);
+          label.appendChild(timeSpan);
+
+          wrapper.appendChild(card);
+          wrapper.appendChild(label);
+          gridContainer.appendChild(wrapper);
+
+          requestAnimationFrame(() => {
+            const w = card.getBoundingClientRect().width;
+            if (w > 0) inner.style.transform = `scale(${w / 1280})`;
+          });
+        });
+      }
+
+      function toggleGrid(force) {
+        gridOpen = typeof force === 'boolean' ? force : !gridOpen;
+        gridOverlay.classList.toggle('open', gridOpen);
+        if (gridOpen) buildGrid();
+      }
+
+      document.getElementById('btn-prev').addEventListener('click', () => render(current - 1));
+      document.getElementById('btn-next').addEventListener('click', () => render(current + 1));
+      document.getElementById('btn-grid').addEventListener('click', () => toggleGrid());
+      document.getElementById('btn-grid-close').addEventListener('click', () => toggleGrid(false));
+      document.getElementById('btn-notes').addEventListener('click', toggleNotes);
+      btnTheme.addEventListener('click', toggleTheme);
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+      window.addEventListener('keydown', (e) => {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'Escape' && gridOpen) { toggleGrid(false); return; }
+        if (gridOpen) return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          render(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          render(current - 1);
+        } else if (e.key === 'Home') {
+          render(0);
+        } else if (e.key === 'End') {
+          render(total - 1);
+        } else if (e.key.toLowerCase() === 'n') {
+          toggleNotes();
+        } else if (e.key.toLowerCase() === 'g') {
+          toggleGrid();
+        } else if (e.key.toLowerCase() === 't') {
+          toggleTheme();
+        }
+      });
+
+      const ro = new ResizeObserver(() => {
+        updateScale();
+        if (gridOpen) buildGrid();
+      });
+      ro.observe(viewport);
+      window.addEventListener('resize', updateScale);
+
+      render(0);
+    })();
+  </script>
+</body>
+</html>
