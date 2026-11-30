@@ -1,0 +1,12 @@
+name: html-slides
+version: 0.1.0
+description: Iteratively author self-contained 16:9 HTML presentation slides and export/verify print-ready PDFs with zero runtime external dependencies.
+author: Shota Kamezawa
+license: MIT
+targets:
+  - antigravity
+  - claude
+dependencies:
+  apm: []
+  mcp: []
+scripts: {}
