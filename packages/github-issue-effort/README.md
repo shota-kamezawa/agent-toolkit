@@ -1,0 +1,89 @@
+# github-issue-effort
+
+任意の GitHub リポジトリの **Issue 専用** で作業規模・難易度を見積もり、`effort/S`・`effort/M`・`effort/L` ラベルを付与するための共通スキルパッケージです。  
+Antigravity と Claude Code の双方に APM 経由で導入できます。
+
+## パッケージ構成
+
+```text
+packages/github-issue-effort/
+├── apm.yml
+├── README.md
+└── skills/
+    └── github-issue-effort/
+        ├── SKILL.md                  # 見積もり・確認・適用ワークフロー（薄いハーネス）
+        ├── references/
+        │   └── rubric.md             # S/M/L 詳細判定基準・境界判断・エッジケース集
+        └── scripts/
+            └── issue_effort.py       # gh CLI ラッパー（ページネーション取得・PR 除外・ラベル管理・一括適用）
+```
+
+## 主な特徴
+
+- **Issue 専用・一貫した見積もり評価**:
+  - PR へのラベル付与および PR 実績（差分・変更行数・レビュー履歴等）ベースの評価は非スコープとし、オープン／クローズ済み問わず着手前の見積もりとして一貫評価します。
+  - GraphQL の `repository.issues` / `issueOrPullRequest` を使うことで、取得時点で PR を確実に除外します。
+- **ドライラン確認フロー必須**:
+  - `ensure-labels`・`apply` はともに `--apply` を指定しない限り GitHub へ書き込まず、変更予定（Issue 番号・タイトル・状態・現在ラベル → 判定結果・判定根拠）を Markdown 表または JSON でプレビュー出力します。
+- **大量 Issue・エッジケース対応**:
+  - GraphQL カーソルページネーションで `gh` のデフォルト上限（30 件等）を超えた全件取得に対応し、本文・ラベル・`stateReason`・コメントを一括取得して N+1 API 呼び出しを抑えます。
+  - 既存 `effort/*` ラベルのデフォルトスキップ／再評価付け替え、重複 `effort/*` の検知と正規化、`NOT_PLANNED` / `duplicate` / `invalid` / `wontfix` クローズ Issue のデフォルト除外に対応します。
+- **実行時ゼロ依存**:
+  - `issue_effort.py` は macOS 標準 `/usr/bin/python3`（Python 3.9+）と標準ライブラリ、およびローカル導入済みの `gh` CLI のみで動作します。
+
+## ラベル仕様
+
+| ラベル名 | 色 | Description |
+| :--- | :--- | :--- |
+| `effort/S` | `#0E8A16` | 小規模・低難易度（局所的な修正・軽量モデルや短時間で完結） |
+| `effort/M` | `#FBCA04` | 中規模（単一モデルで設計〜実装・テストまで完結可能） |
+| `effort/L` | `#D93F0B` | 大規模・高難易度（swarm での並列・分割開発を推奨） |
+
+## 導入方法（APM）
+
+本パッケージはスキル専用パッケージとして `apm.yml` + `skills/` 構成を採用しています（`apm 0.39.1` の制約により `plugin.json` は併設していません）。
+
+### ユーザーグローバル導入（Antigravity + Claude Code）
+
+```bash
+apm install -g --target antigravity,claude shota-kamezawa/agent-toolkit/packages/github-issue-effort
+```
+
+展開先:
+- Antigravity: `~/.gemini/config/skills/github-issue-effort/`
+- Claude Code: `~/.claude/skills/github-issue-effort/`
+
+### プロジェクトローカル導入
+
+```bash
+apm install --target antigravity,claude shota-kamezawa/agent-toolkit/packages/github-issue-effort
+```
+
+展開先:
+- Antigravity / 共通: `.agents/skills/github-issue-effort/`
+- Claude Code: `.claude/skills/github-issue-effort/`
+
+## `issue_effort.py` の使い方
+
+```bash
+# 1. 対象リポジトリの effort/* ラベル存在・色/Description 差異を確認
+/usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py check-labels --repo owner/repo
+
+# 2. 不足ラベル作成のドライラン確認（--apply で実際に作成）
+/usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py ensure-labels --repo owner/repo
+/usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py ensure-labels --repo owner/repo --apply
+
+# 3. 対象 Issue を一括取得（ページネーション対応・PR 完全除外）
+/usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py fetch --repo owner/repo --state open
+/usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py fetch --repo owner/repo --state all --unlabeled-only
+/usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py fetch --repo owner/repo --issues 12,15 --re-evaluate
+
+# 4. 判定計画 JSON のドライラン確認（Markdown 表出力）と承認後の一括適用
+/usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py apply --repo owner/repo --plan plan.json
+/usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py apply --repo owner/repo --plan plan.json --apply
+```
+
+### 動作要件
+
+- Python 3.9 以上（標準ライブラリのみ、外部パッケージ不要）
+- [GitHub CLI (`gh`)](https://cli.github.com/)（認証済みであること: `gh auth status`）
