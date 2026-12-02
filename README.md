@@ -29,6 +29,7 @@ agent-toolkit/
 | パッケージ | 対象 | 種別 | 概要 |
 | :--- | :--- | :--- | :--- |
 | [`agy-prevent-sleep`](./packages/agy-prevent-sleep/) | Antigravity | Hook (macOS) | エージェント実行中の macOS アイドルスリープおよび AC DarkWake 再スリープを防止 |
+| [`github-issue-effort`](./packages/github-issue-effort/) | 共通（Antigravity / Claude Code） | Skill | GitHub Issue 専用の作業量見積もりと `effort/S`・`effort/M`・`effort/L` ラベル付与 |
 | [`html-slides`](./packages/html-slides/) | 共通（Antigravity / Claude Code） | Skill | 外部 CDN ゼロの 16:9 HTML スライド反復制作と PDF 出力・機械検証 |
 
 ## 端末への導入方針
