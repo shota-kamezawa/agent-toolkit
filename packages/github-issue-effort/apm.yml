@@ -1,5 +1,5 @@
 name: github-issue-effort
-version: 0.1.0
+version: 0.2.0
 description: Estimate work effort for GitHub Issues and apply effort/S, effort/M, or effort/L labels with dry-run confirmation and zero runtime external dependencies.
 author: Shota Kamezawa
 license: MIT
