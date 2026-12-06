@@ -103,6 +103,18 @@ class TestPackageMetadataAndDocs(unittest.TestCase):
         for token in ("effort/S", "effort/M", "effort/L", "#0E8A16", "#FBCA04", "#D93F0B"):
             self.assertIn(token, text)
 
+        pkg_readme = (PKG_DIR / "README.md").read_text(encoding="utf-8")
+        rubric_text = RUBRIC_PATH.read_text(encoding="utf-8")
+        for spec in effort_mod.EFFORT_LABELS:
+            self.assertLessEqual(len(spec.description), 100)
+            self.assertIn(spec.description, text)
+            self.assertIn(spec.description, pkg_readme)
+
+        for legacy_term in ("軽量モデル", "低難易度", "高難易度", "swarm"):
+            self.assertNotIn(legacy_term, text.lower())
+            self.assertNotIn(legacy_term, rubric_text.lower())
+            self.assertNotIn(legacy_term, pkg_readme.lower())
+
         root_readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("github-issue-effort", root_readme)
 
@@ -114,6 +126,18 @@ class TestLabelAnalysisAndEnsure(unittest.TestCase):
         self.assertEqual(specs["effort/S"].color, "0E8A16")
         self.assertEqual(specs["effort/M"].color, "FBCA04")
         self.assertEqual(specs["effort/L"].color, "D93F0B")
+        self.assertEqual(
+            specs["effort/S"].description,
+            "小規模（既存構造内で完結する局所的な変更）",
+        )
+        self.assertEqual(
+            specs["effort/M"].description,
+            "中規模・標準（分割せず着手できる1つの機能・責務単位）",
+        )
+        self.assertEqual(
+            specs["effort/L"].description,
+            "大規模（直接着手せず Sub-issue 等の S/M へ分解が必要）",
+        )
 
     def test_analyze_labels_missing_matched_mismatched_and_other(self) -> None:
         existing = [
@@ -390,7 +414,7 @@ class TestApplyPlanAndCli(unittest.TestCase):
                 "state": "OPEN",
                 "current_effort_labels": ["effort/S", "effort/M"],
                 "decision": "effort/L",
-                "reason": "Swarm recommended",
+                "reason": "Requires decomposition into sub-issues",
             },
             {
                 "number": 6,
@@ -547,7 +571,7 @@ class TestApplyPlanAndCli(unittest.TestCase):
                     "state": "OPEN",
                     "current_effort_labels": [],
                     "decision": "effort/M",
-                    "reason": "Single model can deliver end to end",
+                    "reason": "Single feature unit deliverable without splitting",
                 }
             ],
         }

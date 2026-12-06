@@ -1,6 +1,6 @@
 # github-issue-effort
 
-任意の GitHub リポジトリの **Issue 専用** で作業規模・難易度を見積もり、`effort/S`・`effort/M`・`effort/L` ラベルを付与するための共通スキルパッケージです。  
+任意の GitHub リポジトリの **Issue 専用** で作業規模（変更の広がり・作業のまとまり）を見積もり、`effort/S`・`effort/M`・`effort/L` ラベルを付与するための共通スキルパッケージです。  
 Antigravity と Claude Code の双方に APM 経由で導入できます。
 
 ## パッケージ構成
@@ -35,9 +35,12 @@ packages/github-issue-effort/
 
 | ラベル名 | 色 | Description |
 | :--- | :--- | :--- |
-| `effort/S` | `#0E8A16` | 小規模・低難易度（局所的な修正・軽量モデルや短時間で完結） |
-| `effort/M` | `#FBCA04` | 中規模（単一モデルで設計〜実装・テストまで完結可能） |
-| `effort/L` | `#D93F0B` | 大規模・高難易度（swarm での並列・分割開発を推奨） |
+| `effort/S` | `#0E8A16` | 小規模（既存構造内で完結する局所的な変更） |
+| `effort/M` | `#FBCA04` | 中規模・標準（分割せず着手できる1つの機能・責務単位） |
+| `effort/L` | `#D93F0B` | 大規模（直接着手せず Sub-issue 等の S/M へ分解が必要） |
+
+- 評価軸は **作業規模（変更の広がり・作業のまとまり）** に一本化し、モデル実行数（単一モデル／Orchestrator 等）や `1 Issue = 1 PR` の運用形態には依存させません。
+- `effort/M` を基準アンカーとし、`effort/L` が付与された Issue は直接実行せず Sub-issue または同階層 Issue（`effort/S`・`effort/M`）へ分解する運用を想定しています。
 
 ## 導入方法（APM）
 
@@ -69,9 +72,10 @@ apm install --target antigravity,claude shota-kamezawa/agent-toolkit/packages/gi
 # 1. 対象リポジトリの effort/* ラベル存在・色/Description 差異を確認
 /usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py check-labels --repo owner/repo
 
-# 2. 不足ラベル作成のドライラン確認（--apply で実際に作成）
+# 2. 不足ラベル作成のドライラン確認（--apply で実際に作成、--update-existing で既存ラベル定義も同期）
 /usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py ensure-labels --repo owner/repo
 /usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py ensure-labels --repo owner/repo --apply
+/usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py ensure-labels --repo owner/repo --update-existing --apply
 
 # 3. 対象 Issue を一括取得（ページネーション対応・PR 完全除外）
 /usr/bin/python3 ./skills/github-issue-effort/scripts/issue_effort.py fetch --repo owner/repo --state open

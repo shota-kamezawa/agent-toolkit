@@ -41,17 +41,17 @@ EFFORT_LABELS: Tuple[LabelSpec, ...] = (
     LabelSpec(
         name="effort/S",
         color="0E8A16",
-        description="小規模・低難易度（局所的な修正・軽量モデルや短時間で完結）",
+        description="小規模（既存構造内で完結する局所的な変更）",
     ),
     LabelSpec(
         name="effort/M",
         color="FBCA04",
-        description="中規模（単一モデルで設計〜実装・テストまで完結可能）",
+        description="中規模・標準（分割せず着手できる1つの機能・責務単位）",
     ),
     LabelSpec(
         name="effort/L",
         color="D93F0B",
-        description="大規模・高難易度（swarm での並列・分割開発を推奨）",
+        description="大規模（直接着手せず Sub-issue 等の S/M へ分解が必要）",
     ),
 )
 
