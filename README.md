@@ -28,6 +28,7 @@ agent-toolkit/
 
 | パッケージ | 対象 | 種別 | 概要 |
 | :--- | :--- | :--- | :--- |
+| [`agy-executor-audit`](./packages/agy-executor-audit/) | Antigravity | Skill (Plugin) | 異種モデル Executor 委任時の事前設計ブリーフと `git diff` 全量監査・検収ワークフロー |
 | [`agy-prevent-sleep`](./packages/agy-prevent-sleep/) | Antigravity | Hook (macOS) | エージェント実行中の macOS 画面消灯・自動ロック・スリープ防止と完了後 OS タイマー追従クールダウン |
 | [`github-issue-effort`](./packages/github-issue-effort/) | 共通（Antigravity / Claude Code） | Skill | GitHub Issue 専用の作業量見積もりと `effort/S`・`effort/M`・`effort/L` ラベル付与 |
 | [`html-slides`](./packages/html-slides/) | 共通（Antigravity / Claude Code） | Skill | 外部 CDN ゼロの 16:9 HTML スライド反復制作と PDF 出力・機械検証 |
@@ -46,10 +47,9 @@ apm install -g --target antigravity,claude shota-kamezawa/agent-toolkit/packages
 apm install -g --target claude shota-kamezawa/agent-toolkit/packages/claude-<name>
 ```
 
-### 2. Antigravity グローバルフック（ネイティブプラグイン）
+### 2. Antigravity 専用パッケージ（ネイティブプラグイン）
 
-`apm 0.39.1` 時点では `antigravity` ターゲットのユーザーグローバル（`-g`）導入は `skills` のみ対応しており、`hooks` / `instructions` はスキップされます。  
-そのため、Antigravity 向けフックを含むパッケージは **Antigravity ネイティブプラグイン形式**（`plugin.json` + ルート直下の `hooks.json`）で提供しています（将来の APM 対応に備え、`apm.yml` + `.apm/hooks/` も併設します）。
+Antigravity 専用パッケージ（`agy-*`）は、クローン不要の `agy plugin install` および Customizations 画面での有効／無効管理に対応するため **Antigravity ネイティブプラグイン形式**（ルート直下の `plugin.json`、フックを含む場合は `hooks.json` も併設）で提供しています（`apm 0.39.1` 時点の制約で `antigravity` グローバル導入時に `hooks` 等がスキップされる問題への対応および将来の APM 対応を兼ね、`apm.yml` や `.apm/hooks/` も併設します）。
 
 #### 方法 A: `agy` CLI で直接インストール（推奨・クローン不要）
 
@@ -90,7 +90,7 @@ git clone https://github.com/shota-kamezawa/agent-toolkit.git /path/to/agent-too
 1. `packages/<name>/` を命名規則に沿って作成し、パッケージ外の相対パスに依存しない自己完結構成にする。
 2. 原則としてプラグイン本体には外部依存（サードパーティパッケージや追加ランタイム等）を導入せず、実行環境標準のランタイムおよび標準ライブラリのみで実装する（リポジトリの開発・CI 検証ツールは `mise.toml` で分離管理する）。
 3. `apm.yml` とパッケージ固有の `README.md` を配置する。
-4. Antigravity 向けフックを含む場合は、ルート直下に `plugin.json` と `hooks.json`、あわせて `.apm/hooks/*.json` を配置し、`agy plugin validate --strict packages/<name>` で検証する。
+4. Antigravity 専用パッケージ（ネイティブプラグイン）はルート直下に `plugin.json` を配置し（フックを含む場合は `hooks.json` と `.apm/hooks/*.json` も併設）、`agy plugin validate --strict packages/<name>` で検証する。
 5. テストを `tests/` に追加し、実行環境標準のランタイムでパスすることを確認する。
 
 ## 開発環境セットアップ
