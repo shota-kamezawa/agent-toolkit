@@ -1,0 +1,14 @@
+{
+  "name": "agy-executor-audit",
+  "displayName": "Executor Audit",
+  "version": "0.1.0",
+  "description": "Pre-delegation design handoff and full git-diff audit workflow for cross-model Executor delegation in Antigravity Orchestrator setups.",
+  "author": {
+    "name": "Shota Kamezawa",
+    "url": "https://github.com/shota-kamezawa"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shota-kamezawa/agent-toolkit"
+  }
+}
