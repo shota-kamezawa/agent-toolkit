@@ -1,4 +1,4 @@
-"""Tests for packages/html-slides/ (SKILL.md, template.html, export_pdf.py)."""
+"""Tests for skills/html-slides/ (SKILL.md, template.html, export_pdf.py)."""
 
 import importlib.util
 import io
@@ -14,7 +14,7 @@ from unittest import mock
 import zlib
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PKG_DIR = REPO_ROOT / "packages" / "html-slides"
+PKG_DIR = REPO_ROOT / "skills" / "html-slides"
 SKILL_DIR = PKG_DIR / "skills" / "html-slides"
 SKILL_MD_PATH = SKILL_DIR / "SKILL.md"
 TEMPLATE_PATH = SKILL_DIR / "assets" / "template.html"
@@ -82,13 +82,27 @@ def _make_synthetic_pdf(
 class TestSkillMetadataAndAssets(unittest.TestCase):
     def test_required_package_files_exist(self) -> None:
         for path in (
-            PKG_DIR / "apm.yml",
+            PKG_DIR / ".antigravity-plugin" / "plugin.json",
             PKG_DIR / "README.md",
             SKILL_MD_PATH,
             TEMPLATE_PATH,
             SCRIPT_PATH,
         ):
             self.assertTrue(path.is_file(), f"Missing required file: {path}")
+        self.assertFalse(
+            (PKG_DIR / "plugin.json").exists(),
+            "Package must place plugin.json under .antigravity-plugin/ to avoid APM Claude parking",
+        )
+        self.assertFalse((PKG_DIR / "apm.yml").exists())
+
+        pkg_readme = (PKG_DIR / "README.md").read_text(encoding="utf-8")
+        for token in (
+            "agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/skills/html-slides",
+            "claude plugin install html-slides@agent-toolkit",
+            "gh skill install shota-kamezawa/agent-toolkit html-slides",
+            "apm install -g --target antigravity,claude html-slides@agent-toolkit",
+        ):
+            self.assertIn(token, pkg_readme)
 
     def test_skill_frontmatter_and_relative_links(self) -> None:
         text = SKILL_MD_PATH.read_text(encoding="utf-8")

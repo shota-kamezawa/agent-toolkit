@@ -1,0 +1,14 @@
+{
+  "name": "html-slides",
+  "displayName": "HTML Slides",
+  "version": "0.1.0",
+  "description": "Iteratively author self-contained 16:9 HTML presentation slides and export/verify print-ready PDFs with zero runtime external dependencies.",
+  "author": {
+    "name": "Shota Kamezawa",
+    "url": "https://github.com/shota-kamezawa"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shota-kamezawa/agent-toolkit"
+  }
+}

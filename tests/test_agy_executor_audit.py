@@ -1,4 +1,4 @@
-"""Tests for packages/agy-executor-audit/ (plugin.json, apm.yml, README.md, SKILL.md)."""
+"""Tests for skills/agy-executor-audit/ (plugin.json, README.md, SKILL.md)."""
 
 import json
 from pathlib import Path
@@ -6,11 +6,10 @@ import re
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PKG_DIR = REPO_ROOT / "packages" / "agy-executor-audit"
+PKG_DIR = REPO_ROOT / "skills" / "agy-executor-audit"
 SKILL_DIR = PKG_DIR / "skills" / "agy-executor-audit"
 SKILL_MD_PATH = SKILL_DIR / "SKILL.md"
-PLUGIN_JSON_PATH = PKG_DIR / "plugin.json"
-APM_YML_PATH = PKG_DIR / "apm.yml"
+PLUGIN_JSON_PATH = PKG_DIR / ".antigravity-plugin" / "plugin.json"
 PKG_README_PATH = PKG_DIR / "README.md"
 ROOT_README_PATH = REPO_ROOT / "README.md"
 
@@ -30,8 +29,10 @@ ALLOWED_PLUGIN_JSON_KEYS = {
 
 class TestAgyExecutorAuditPackage(unittest.TestCase):
     def test_required_files_exist(self) -> None:
-        for path in (PLUGIN_JSON_PATH, APM_YML_PATH, PKG_README_PATH, SKILL_MD_PATH):
+        for path in (PLUGIN_JSON_PATH, PKG_README_PATH, SKILL_MD_PATH):
             self.assertTrue(path.is_file(), f"Missing required file: {path}")
+        self.assertFalse((PKG_DIR / "plugin.json").exists())
+        self.assertFalse((PKG_DIR / "apm.yml").exists())
 
     def test_plugin_json_is_valid_antigravity_manifest(self) -> None:
         data = json.loads(PLUGIN_JSON_PATH.read_text(encoding="utf-8"))
@@ -42,18 +43,6 @@ class TestAgyExecutorAuditPackage(unittest.TestCase):
         self.assertTrue(data.get("description"))
         unknown_keys = set(data.keys()) - ALLOWED_PLUGIN_JSON_KEYS
         self.assertEqual(unknown_keys, set(), f"Unknown plugin.json keys: {unknown_keys}")
-
-    def test_apm_yml_metadata_matches_antigravity_only_naming(self) -> None:
-        apm_text = APM_YML_PATH.read_text(encoding="utf-8")
-        self.assertRegex(apm_text, r"(?m)^name:\s*agy-executor-audit\s*$")
-        targets_match = re.search(
-            r"(?ms)^targets:\n((?:\s+-\s+.+\n)+)",
-            apm_text,
-        )
-        self.assertIsNotNone(targets_match, "apm.yml must define targets list")
-        assert targets_match is not None
-        targets = re.findall(r"^\s+-\s+(.+?)\s*$", targets_match.group(1), re.MULTILINE)
-        self.assertEqual(targets, ["antigravity"])
 
     def test_skill_frontmatter_and_relative_links(self) -> None:
         text = SKILL_MD_PATH.read_text(encoding="utf-8")
@@ -121,14 +110,15 @@ class TestAgyExecutorAuditPackage(unittest.TestCase):
     def test_readmes_document_agy_plugin_install_and_listing(self) -> None:
         pkg_readme = PKG_README_PATH.read_text(encoding="utf-8")
         self.assertIn(
-            "agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/packages/agy-executor-audit",
+            "agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/skills/agy-executor-audit",
             pkg_readme,
         )
-        self.assertIn("plugins.json", pkg_readme)
+        self.assertIn("../../README.md#", pkg_readme)
+        self.assertNotIn("git clone", pkg_readme)
 
         root_readme = ROOT_README_PATH.read_text(encoding="utf-8")
         self.assertIn("`agy-executor-audit`", root_readme)
-        self.assertIn("./packages/agy-executor-audit/", root_readme)
+        self.assertIn("./skills/agy-executor-audit/", root_readme)
 
 
 if __name__ == "__main__":

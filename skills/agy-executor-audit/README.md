@@ -6,9 +6,9 @@ Antigravity の Orchestrator（Gemini 等）が、**異種モデル系統の Exe
 ## パッケージ構成
 
 ```text
-packages/agy-executor-audit/
-├── plugin.json                 # Antigravity ネイティブプラグインマニフェスト
-├── apm.yml
+skills/agy-executor-audit/
+├── .antigravity-plugin/
+│   └── plugin.json             # Antigravity ネイティブプラグインマニフェスト
 ├── README.md
 └── skills/
     └── agy-executor-audit/
@@ -28,12 +28,10 @@ packages/agy-executor-audit/
 
 ## 導入方法（Antigravity グローバル）
 
-### 方法 A: `agy` CLI で直接インストール（推奨・クローン不要）
-
-Antigravity CLI（`agy`）を導入している場合は、以下のコマンドだけで `~/.gemini/config/plugins/agy-executor-audit/` に導入できます。
+Antigravity CLI（`agy`）で `~/.gemini/config/plugins/agy-executor-audit/` に直接導入できます（クローン不要）。
 
 ```bash
-agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/packages/agy-executor-audit
+agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/skills/agy-executor-audit
 ```
 
 有効／無効の切り替えやアンインストールも `agy` から行えます。
@@ -44,31 +42,8 @@ agy plugin enable agy-executor-audit
 agy plugin uninstall agy-executor-audit
 ```
 
-### 方法 B: ローカルへクローンして `plugins.json` で参照（開発・`git pull` 追従向け）
-
-リポジトリを手元で更新・検証したい場合や `agy` CLI を使わない場合は、任意の場所へクローンしたうえで `~/.gemini/config/plugins.json` に登録します（既存ファイルがある場合は `entries` に追記してください）。
-
-```bash
-git clone https://github.com/shota-kamezawa/agent-toolkit.git /path/to/agent-toolkit
-```
-
-```json
-{
-  "entries": [
-    {
-      "path": "/path/to/agent-toolkit/packages",
-      "include_only": [
-        "agy-executor-audit"
-      ]
-    }
-  ]
-}
-```
-
-> [!IMPORTANT]
-> `entries[].path` は絶対パスで指定してください。現行の Antigravity ローダーでは `~/` 表記が展開されず、プラグインが認識されません。また、方法 A と方法 B（および `skills.json` による個別登録）を併用すると重複するため、いずれか一つを選択してください。
-
-導入後、Antigravity の Customizations 画面に `Executor Audit`（`agy-executor-audit`）が表示され、有効／無効を切り替えられます。
+導入後、Antigravity の Customizations 画面に `Executor Audit`（`agy-executor-audit`）が表示され、有効／無効を切り替えられます。  
+ローカルへクローンして開発・検証する場合は [ルート README](../../README.md#開発目的のローカル導入git-clone) を参照してください。
 
 ## `~/.gemini/GEMINI.md` との併用（推奨）
 

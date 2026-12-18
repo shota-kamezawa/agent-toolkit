@@ -1,0 +1,14 @@
+{
+  "name": "github-issue-effort",
+  "displayName": "GitHub Issue Effort",
+  "version": "0.2.0",
+  "description": "Estimate work effort for GitHub Issues and apply effort/S, effort/M, or effort/L labels with dry-run confirmation and zero runtime external dependencies.",
+  "author": {
+    "name": "Shota Kamezawa",
+    "url": "https://github.com/shota-kamezawa"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shota-kamezawa/agent-toolkit"
+  }
+}

@@ -1,4 +1,4 @@
-"""Tests for packages/github-issue-effort/ (SKILL.md, rubric.md, issue_effort.py)."""
+"""Tests for skills/github-issue-effort/ (SKILL.md, rubric.md, issue_effort.py)."""
 
 import importlib.util
 import io
@@ -12,7 +12,7 @@ import unittest
 from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PKG_DIR = REPO_ROOT / "packages" / "github-issue-effort"
+PKG_DIR = REPO_ROOT / "skills" / "github-issue-effort"
 SKILL_DIR = PKG_DIR / "skills" / "github-issue-effort"
 SKILL_MD_PATH = SKILL_DIR / "SKILL.md"
 RUBRIC_PATH = SKILL_DIR / "references" / "rubric.md"
@@ -60,9 +60,9 @@ def _make_graphql_issue_node(
 
 
 class TestPackageMetadataAndDocs(unittest.TestCase):
-    def test_required_package_files_exist_and_no_plugin_json(self) -> None:
+    def test_required_package_files_exist_and_no_root_plugin_json(self) -> None:
         for path in (
-            PKG_DIR / "apm.yml",
+            PKG_DIR / ".antigravity-plugin" / "plugin.json",
             PKG_DIR / "README.md",
             SKILL_MD_PATH,
             RUBRIC_PATH,
@@ -71,8 +71,18 @@ class TestPackageMetadataAndDocs(unittest.TestCase):
             self.assertTrue(path.is_file(), f"Missing required file: {path}")
         self.assertFalse(
             (PKG_DIR / "plugin.json").exists(),
-            "Skill-only package must not include plugin.json (apm 0.39.1 rule)",
+            "Package must place plugin.json under .antigravity-plugin/ to avoid APM Claude parking",
         )
+        self.assertFalse((PKG_DIR / "apm.yml").exists())
+
+        pkg_readme = (PKG_DIR / "README.md").read_text(encoding="utf-8")
+        for token in (
+            "agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/skills/github-issue-effort",
+            "claude plugin install github-issue-effort@agent-toolkit",
+            "gh skill install shota-kamezawa/agent-toolkit github-issue-effort",
+            "apm install -g --target antigravity,claude github-issue-effort@agent-toolkit",
+        ):
+            self.assertIn(token, pkg_readme)
 
     def test_skill_frontmatter_relative_links_and_label_specs(self) -> None:
         text = SKILL_MD_PATH.read_text(encoding="utf-8")

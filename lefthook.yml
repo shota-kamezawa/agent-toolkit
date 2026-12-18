@@ -10,7 +10,7 @@ pre-commit:
       glob: "*.sh"
       run: mise x -- shellcheck {staged_files}
     json-validate:
-      glob: "packages/**/*.json"
+      glob: "*.json"
       run: |
         /usr/bin/python3 -c '
         import json, pathlib, sys

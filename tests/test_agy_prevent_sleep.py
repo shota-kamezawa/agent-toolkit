@@ -1,4 +1,4 @@
-"""Tests for packages/agy-prevent-sleep/scripts/prevent-sleep.py."""
+"""Tests for hooks/agy-prevent-sleep/scripts/prevent-sleep.py."""
 
 import importlib.util
 import json
@@ -15,7 +15,7 @@ from unittest import mock
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT_PATH = (
     REPO_ROOT
-    / "packages"
+    / "hooks"
     / "agy-prevent-sleep"
     / "scripts"
     / "prevent-sleep.py"

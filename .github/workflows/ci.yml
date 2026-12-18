@@ -75,9 +75,14 @@ jobs:
           import json
           from pathlib import Path
 
-          files = sorted(Path("packages").rglob("*.json"))
+          files = sorted(
+              path
+              for root in (Path(".claude-plugin"), Path("hooks"), Path("skills"))
+              if root.exists()
+              for path in root.rglob("*.json")
+          )
           if not files:
-              raise SystemExit("No JSON files found under packages/")
+              raise SystemExit("No JSON files found under .claude-plugin/, hooks/, or skills/")
           for path in files:
               json.loads(path.read_text(encoding="utf-8"))
               print(f"OK: {path}")
@@ -92,12 +97,12 @@ jobs:
 
           files = sorted(
               path
-              for root in (Path("packages"), Path("tests"))
+              for root in (Path("hooks"), Path("skills"), Path("tests"))
               if root.exists()
               for path in root.rglob("*.py")
           )
           if not files:
-              raise SystemExit("No Python files found under packages/ or tests/")
+              raise SystemExit("No Python files found under hooks/, skills/, or tests/")
           with tempfile.TemporaryDirectory() as tmpdir:
               tmp = Path(tmpdir)
               for idx, path in enumerate(files):
