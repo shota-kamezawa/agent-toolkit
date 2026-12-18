@@ -1,0 +1,24 @@
+{
+  "name": "agent-toolkit",
+  "owner": {
+    "name": "Shota Kamezawa",
+    "url": "https://github.com/shota-kamezawa"
+  },
+  "metadata": {
+    "description": "Personal monorepo of reusable hooks and skills for Antigravity and Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "github-issue-effort",
+      "source": "./skills/github-issue-effort",
+      "description": "Estimate work effort for GitHub Issues and apply effort/S, effort/M, or effort/L labels with dry-run confirmation and zero runtime external dependencies.",
+      "version": "0.2.0"
+    },
+    {
+      "name": "html-slides",
+      "source": "./skills/html-slides",
+      "description": "Iteratively author self-contained 16:9 HTML presentation slides and export/verify print-ready PDFs with zero runtime external dependencies.",
+      "version": "0.1.0"
+    }
+  ]
+}

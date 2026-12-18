@@ -1,13 +1,14 @@
 # html-slides
 
 HTML ベースで発表資料（プレゼンテーションスライド）を反復制作し、外部 CDN ゼロの単体 HTML から厳密な 16:9 PDF を出力・機械検証するための共通スキルパッケージです。  
-Antigravity と Claude Code の双方に APM 経由で導入できます。
+Antigravity と Claude Code の双方に `agy` / `claude` / `gh` / `apm` の各 CLI で個別導入できます。
 
 ## パッケージ構成
 
 ```text
-packages/html-slides/
-├── apm.yml
+skills/html-slides/
+├── .antigravity-plugin/
+│   └── plugin.json                # Antigravity ネイティブプラグインマニフェスト
 ├── README.md
 └── skills/
     └── html-slides/
@@ -28,29 +29,48 @@ packages/html-slides/
 - **16:9 PDF 出力と自動検証**:
   - Headless Chrome で 16:9（`1280×720` / `13.3333in × 7.5in`）PDF を生成し、HTML の `.slide` 枚数と PDF ページ数の一致・全ページの `MediaBox` 16:9 比率・空白ページや外部アセット参照の有無を機械検証します。
 
-## 導入方法（APM）
+## 導入方法
 
-本パッケージはスキル専用パッケージとして `apm.yml` + `skills/` 構成を採用しています（`apm 0.39.1` でルートに `plugin.json` を併設すると `-g --target antigravity,claude` 実行時に Claude 側が `Parked native plugin` としてスキップされるため、`plugin.json` は併設していません）。
+利用する CLI に合わせて選択してください（いずれもクローン不要・個別導入対応）。
 
-### ユーザーグローバル導入（Antigravity + Claude Code）
-
-```bash
-apm install -g --target antigravity,claude shota-kamezawa/agent-toolkit/packages/html-slides
-```
-
-展開先:
-- Antigravity: `~/.gemini/config/skills/html-slides/`
-- Claude Code: `~/.claude/skills/html-slides/`
-
-### プロジェクトローカル導入
+### `agy` CLI（Antigravity）
 
 ```bash
-apm install --target antigravity,claude shota-kamezawa/agent-toolkit/packages/html-slides
+agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/skills/html-slides
 ```
 
-展開先:
-- Antigravity / 共通: `.agents/skills/html-slides/`
-- Claude Code: `.claude/skills/html-slides/`
+### `claude` CLI（Claude Code）
+
+```bash
+claude plugin marketplace add shota-kamezawa/agent-toolkit
+claude plugin install html-slides@agent-toolkit --scope user
+```
+
+### `gh` CLI（GitHub CLI）
+
+```bash
+# Antigravity 向け
+gh skill install shota-kamezawa/agent-toolkit html-slides --agent antigravity --scope user
+
+# Claude Code 向け
+gh skill install shota-kamezawa/agent-toolkit html-slides --agent claude-code --scope user
+```
+
+### `apm` CLI（ユーザーグローバル／プロジェクトローカル）
+
+```bash
+# ユーザーグローバル導入（マーケットプレイス経由）
+apm marketplace add shota-kamezawa/agent-toolkit
+apm install -g --target antigravity,claude html-slides@agent-toolkit
+
+# ユーザーグローバル導入（1 コマンド直接指定）
+apm install -g --target antigravity,claude shota-kamezawa/agent-toolkit/skills/html-slides
+
+# プロジェクトローカル導入
+apm install --target antigravity,claude shota-kamezawa/agent-toolkit/skills/html-slides
+```
+
+ローカルへクローンして開発・検証する場合は [ルート README](../../README.md#開発目的のローカル導入git-clone) を参照してください。
 
 ## テンプレート HTML の操作
 

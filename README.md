@@ -1,15 +1,19 @@
 # agent-toolkit
 
 Antigravity や Claude Code 向けのカスタムフック・スキルを管理する個人用モノレポです。  
-各パッケージは `packages/<name>/` 配下で自己完結しており、[APM (Microsoft Agent Package Manager)](https://github.com/microsoft/apm) および Antigravity ネイティブプラグインの双方で導入しやすい構成を採用しています。
+種別ごとに `hooks/`・`skills/` へ分離し、各パッケージは自己完結した Antigravity ネイティブプラグイン構造（`.antigravity-plugin/plugin.json`）を採用しています。汎用スキルはルート直下の `.claude-plugin/marketplace.json` を通じて `claude`・`apm`・`gh` からも個別に導入できます。
 
 ## ディレクトリ構成
 
 ```text
 agent-toolkit/
-├── packages/
-│   └── <package-name>/   # 自己完結した各フック／スキルパッケージ
-├── tests/                # 自動テスト
+├── .claude-plugin/
+│   └── marketplace.json      # claude / apm 向けカタログ（汎用パッケージ一覧）
+├── hooks/
+│   └── <hook-name>/          # 自己完結したフックパッケージ
+├── skills/
+│   └── <skill-name>/         # 自己完結したスキルパッケージ
+├── tests/                    # 自動テスト
 ├── LICENSE
 └── README.md
 ```
@@ -20,60 +24,100 @@ agent-toolkit/
 
 | プレフィックス | 対象 | 例 |
 | :--- | :--- | :--- |
-| なし | 共通（エージェント非依存） | `code-review`, `git-workflow` |
-| `agy-` | Antigravity 専用 | `agy-prevent-sleep` |
+| なし | 共通（エージェント非依存） | `github-issue-effort`, `html-slides` |
+| `agy-` | Antigravity 専用 | `agy-prevent-sleep`, `agy-executor-audit` |
 | `claude-` | Claude Code 専用 | `claude-notify` |
 
 ## パッケージ一覧
 
-| パッケージ | 対象 | 種別 | 概要 |
-| :--- | :--- | :--- | :--- |
-| [`agy-executor-audit`](./packages/agy-executor-audit/) | Antigravity | Skill (Plugin) | 異種モデル Executor 委任時の事前設計ブリーフと `git diff` 全量監査・検収ワークフロー |
-| [`agy-prevent-sleep`](./packages/agy-prevent-sleep/) | Antigravity | Hook (macOS) | エージェント実行中の macOS 画面消灯・自動ロック・スリープ防止と完了後 OS タイマー追従クールダウン |
-| [`github-issue-effort`](./packages/github-issue-effort/) | 共通（Antigravity / Claude Code） | Skill | GitHub Issue 専用の作業量見積もりと `effort/S`・`effort/M`・`effort/L` ラベル付与 |
-| [`html-slides`](./packages/html-slides/) | 共通（Antigravity / Claude Code） | Skill | 外部 CDN ゼロの 16:9 HTML スライド反復制作と PDF 出力・機械検証 |
+| パッケージ | 種別 | 対象 | 対応導入 CLI | 概要 |
+| :--- | :--- | :--- | :--- | :--- |
+| [`agy-prevent-sleep`](./hooks/agy-prevent-sleep/) | Hook (macOS) | Antigravity 専用 | `agy` | エージェント実行中の macOS 画面消灯・自動ロック・スリープ防止と完了後 OS タイマー追従クールダウン |
+| [`agy-executor-audit`](./skills/agy-executor-audit/) | Skill | Antigravity 専用 | `agy` | 異種モデル Executor 委任時の事前設計ブリーフと `git diff` 全量監査・検収ワークフロー |
+| [`github-issue-effort`](./skills/github-issue-effort/) | Skill | 共通（Antigravity / Claude Code） | `agy` / `claude` / `gh` / `apm` | GitHub Issue 専用の作業量見積もりと `effort/S`・`effort/M`・`effort/L` ラベル付与 |
+| [`html-slides`](./skills/html-slides/) | Skill | 共通（Antigravity / Claude Code） | `agy` / `claude` / `gh` / `apm` | 外部 CDN ゼロの 16:9 HTML スライド反復制作と PDF 出力・機械検証 |
 
-## 端末への導入方針
+## 端末への導入方法
 
-### 1. スキル・Claude Code 向けフック（APM）
+すべてのフック・スキルはクローン不要でパッケージ単位に個別導入できます。
 
-共通スキル、Antigravity 向けスキル、Claude Code 向けフック／スキルは `apm install -g` でサブディレクトリ単位に導入できます。
+### 1. Antigravity 専用パッケージ（`agy-*`）
 
-```bash
-# 例: 共通スキルを Antigravity と Claude Code にグローバル導入
-apm install -g --target antigravity,claude shota-kamezawa/agent-toolkit/packages/<package-name>
-
-# 例: Claude Code 専用パッケージをグローバル導入
-apm install -g --target claude shota-kamezawa/agent-toolkit/packages/claude-<name>
-```
-
-### 2. Antigravity 専用パッケージ（ネイティブプラグイン）
-
-Antigravity 専用パッケージ（`agy-*`）は、クローン不要の `agy plugin install` および Customizations 画面での有効／無効管理に対応するため **Antigravity ネイティブプラグイン形式**（ルート直下の `plugin.json`、フックを含む場合は `hooks.json` も併設）で提供しています（`apm 0.39.1` 時点の制約で `antigravity` グローバル導入時に `hooks` 等がスキップされる問題への対応および将来の APM 対応を兼ね、`apm.yml` や `.apm/hooks/` も併設します）。
-
-#### 方法 A: `agy` CLI で直接インストール（推奨・クローン不要）
-
-Antigravity CLI（`agy`）を導入している場合は、GitHub のサブディレクトリ URL を指定して 1 コマンドで `~/.gemini/config/plugins/<package-name>/` に導入できます。
+`agy` CLI のサブフォルダ URL 指定で `~/.gemini/config/plugins/<name>/` に個別導入します。
 
 ```bash
-agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/packages/<package-name>
+# Hook
+agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/hooks/<hook-name>
+
+# Skill
+agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/skills/<skill-name>
 ```
 
-#### 方法 B: ローカルへクローンして `plugins.json` で参照（開発・`git pull` 追従向け）
+導入後は `agy plugin disable <name>` / `agy plugin enable <name>` / `agy plugin uninstall <name>` または Customizations 画面から管理できます。
 
-リポジトリを手元で編集・検証したい場合や `agy` CLI を使わない場合は、任意の場所へクローンしたうえで `~/.gemini/config/plugins.json` から `packages/` を参照します（クローン先のパスやディレクトリ名は任意です）。
+### 2. 汎用スキル（`github-issue-effort` / `html-slides`）
+
+利用している CLI に合わせて以下から選択します（`claude` / `gh` / `apm` は `/tree/` 指定不要です）。
+
+- **`agy` CLI（Antigravity プラグインとして導入）**
+  ```bash
+  agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/skills/<skill-name>
+  ```
+- **`claude` CLI（Claude Code マーケットプレイス経由）**
+  ```bash
+  claude plugin marketplace add shota-kamezawa/agent-toolkit
+  claude plugin install <skill-name>@agent-toolkit --scope user
+  ```
+- **`gh` CLI（GitHub CLI Skill 機能）**
+  ```bash
+  # Antigravity 向け
+  gh skill install shota-kamezawa/agent-toolkit <skill-name> --agent antigravity --scope user
+
+  # Claude Code 向け
+  gh skill install shota-kamezawa/agent-toolkit <skill-name> --agent claude-code --scope user
+  ```
+- **`apm` CLI（Microsoft Agent Package Manager）**
+  ```bash
+  # マーケットプレイス登録経由
+  apm marketplace add shota-kamezawa/agent-toolkit
+  apm install -g --target antigravity,claude <skill-name>@agent-toolkit
+
+  # 1 コマンドで直接指定する場合
+  apm install -g --target antigravity,claude shota-kamezawa/agent-toolkit/skills/<skill-name>
+  ```
+
+### 開発目的のローカル導入（git clone）
+
+パッケージの編集・動作確認や `git pull` での追従を行いたい場合は、任意の場所へクローンしてローカルパスから読み込みます。
 
 ```bash
 git clone https://github.com/shota-kamezawa/agent-toolkit.git /path/to/agent-toolkit
 ```
 
+#### 方法 A: ローカルパスから `agy plugin install` で個別導入
+
+```bash
+agy plugin install /path/to/agent-toolkit/hooks/agy-prevent-sleep
+agy plugin install /path/to/agent-toolkit/skills/agy-executor-audit
+```
+
+#### 方法 B: `~/.gemini/config/plugins.json` で直接参照（`git pull` 追従向け）
+
+`hooks/` と `skills/` をそれぞれ `entries` に登録し、有効にしたいパッケージ名を `include_only` に列挙します。
+
 ```json
 {
   "entries": [
     {
-      "path": "/path/to/agent-toolkit/packages",
+      "path": "/path/to/agent-toolkit/hooks",
       "include_only": [
         "agy-prevent-sleep"
+      ]
+    },
+    {
+      "path": "/path/to/agent-toolkit/skills",
+      "include_only": [
+        "agy-executor-audit"
       ]
     }
   ]
@@ -81,17 +125,16 @@ git clone https://github.com/shota-kamezawa/agent-toolkit.git /path/to/agent-too
 ```
 
 > [!IMPORTANT]
-> `entries[].path` は絶対パスで指定してください。現行の Antigravity ローダーでは `~/` 表記が展開されず、プラグインが認識されません。また、方法 A（`agy plugin install`）と方法 B（`plugins.json`）で同一パッケージを併用すると重複するため、どちらか一方を選択してください。
-
-導入後は Antigravity の Customizations 画面からプラグイン単位で有効／無効を切り替えられます。方法 B ではリポジトリを `git pull` するだけで最新版へ追従できます。
+> `entries[].path` は絶対パスで指定してください。現行の Antigravity ローダーでは `~/` 表記が展開されず、プラグインが認識されません。また、`agy plugin install` と `plugins.json` で同一パッケージを併用すると重複するため、どちらか一方を選択してください。
 
 ## 新規パッケージの追加ガイドライン
 
-1. `packages/<name>/` を命名規則に沿って作成し、パッケージ外の相対パスに依存しない自己完結構成にする。
-2. 原則としてプラグイン本体には外部依存（サードパーティパッケージや追加ランタイム等）を導入せず、実行環境標準のランタイムおよび標準ライブラリのみで実装する（リポジトリの開発・CI 検証ツールは `mise.toml` で分離管理する）。
-3. `apm.yml` とパッケージ固有の `README.md` を配置する。
-4. Antigravity 専用パッケージ（ネイティブプラグイン）はルート直下に `plugin.json` を配置し（フックを含む場合は `hooks.json` と `.apm/hooks/*.json` も併設）、`agy plugin validate --strict packages/<name>` で検証する。
-5. テストを `tests/` に追加し、実行環境標準のランタイムでパスすることを確認する。
+1. 種別に応じて `hooks/<name>/` または `skills/<name>/` を命名規則に沿って作成し、パッケージ外の相対パスに依存しない自己完結構成にする。
+2. 原則としてパッケージ本体には外部依存（サードパーティパッケージや追加ランタイム等）を導入せず、実行環境標準のランタイムおよび標準ライブラリのみで実装する（リポジトリの開発・CI 検証ツールは `mise.toml` で分離管理する）。
+3. 全パッケージに `.antigravity-plugin/plugin.json` と `README.md` を配置する（フックはルート直下に `hooks.json`、スキルは `skills/<name>/SKILL.md` を配置）。ルート直下には `plugin.json` を置かない（`apm` の Claude 向け `Parked native plugin` 回避のため）。
+4. 汎用パッケージ（および Claude Code 対応パッケージ）は `.claude-plugin/marketplace.json` の `plugins` にも登録する。
+5. `agy plugin validate --strict <hooks|skills>/<name>` で Antigravity プラグインとしての妥当性を検証する。
+6. テストを `tests/` に追加し、実行環境標準のランタイムでパスすることを確認する。
 
 ## 開発環境セットアップ
 
@@ -111,6 +154,12 @@ mise x -- lefthook install
 ```bash
 # 単体・結合テスト（システム標準 Python）
 /usr/bin/python3 -m unittest discover -s tests -v
+
+# Antigravity プラグイン構造検証
+agy plugin validate --strict hooks/agy-prevent-sleep
+agy plugin validate --strict skills/agy-executor-audit
+agy plugin validate --strict skills/github-issue-effort
+agy plugin validate --strict skills/html-slides
 
 # GitHub Actions / Dependabot 検証
 mise x -- jactionlint

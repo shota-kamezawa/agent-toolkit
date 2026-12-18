@@ -1,13 +1,14 @@
 # github-issue-effort
 
 任意の GitHub リポジトリの **Issue 専用** で作業規模（変更の広がり・作業のまとまり）を見積もり、`effort/S`・`effort/M`・`effort/L` ラベルを付与するための共通スキルパッケージです。  
-Antigravity と Claude Code の双方に APM 経由で導入できます。
+Antigravity と Claude Code の双方に `agy` / `claude` / `gh` / `apm` の各 CLI で個別導入できます。
 
 ## パッケージ構成
 
 ```text
-packages/github-issue-effort/
-├── apm.yml
+skills/github-issue-effort/
+├── .antigravity-plugin/
+│   └── plugin.json                   # Antigravity ネイティブプラグインマニフェスト
 ├── README.md
 └── skills/
     └── github-issue-effort/
@@ -42,29 +43,48 @@ packages/github-issue-effort/
 - 評価軸は **作業規模（変更の広がり・作業のまとまり）** に一本化し、モデル実行数（単一モデル／Orchestrator 等）や `1 Issue = 1 PR` の運用形態には依存させません。
 - `effort/M` を基準アンカーとし、`effort/L` が付与された Issue は直接実行せず Sub-issue または同階層 Issue（`effort/S`・`effort/M`）へ分解する運用を想定しています。
 
-## 導入方法（APM）
+## 導入方法
 
-本パッケージはスキル専用パッケージとして `apm.yml` + `skills/` 構成を採用しています（`apm 0.39.1` の制約により `plugin.json` は併設していません）。
+利用する CLI に合わせて選択してください（いずれもクローン不要・個別導入対応）。
 
-### ユーザーグローバル導入（Antigravity + Claude Code）
-
-```bash
-apm install -g --target antigravity,claude shota-kamezawa/agent-toolkit/packages/github-issue-effort
-```
-
-展開先:
-- Antigravity: `~/.gemini/config/skills/github-issue-effort/`
-- Claude Code: `~/.claude/skills/github-issue-effort/`
-
-### プロジェクトローカル導入
+### `agy` CLI（Antigravity）
 
 ```bash
-apm install --target antigravity,claude shota-kamezawa/agent-toolkit/packages/github-issue-effort
+agy plugin install https://github.com/shota-kamezawa/agent-toolkit/tree/main/skills/github-issue-effort
 ```
 
-展開先:
-- Antigravity / 共通: `.agents/skills/github-issue-effort/`
-- Claude Code: `.claude/skills/github-issue-effort/`
+### `claude` CLI（Claude Code）
+
+```bash
+claude plugin marketplace add shota-kamezawa/agent-toolkit
+claude plugin install github-issue-effort@agent-toolkit --scope user
+```
+
+### `gh` CLI（GitHub CLI）
+
+```bash
+# Antigravity 向け
+gh skill install shota-kamezawa/agent-toolkit github-issue-effort --agent antigravity --scope user
+
+# Claude Code 向け
+gh skill install shota-kamezawa/agent-toolkit github-issue-effort --agent claude-code --scope user
+```
+
+### `apm` CLI（ユーザーグローバル／プロジェクトローカル）
+
+```bash
+# ユーザーグローバル導入（マーケットプレイス経由）
+apm marketplace add shota-kamezawa/agent-toolkit
+apm install -g --target antigravity,claude github-issue-effort@agent-toolkit
+
+# ユーザーグローバル導入（1 コマンド直接指定）
+apm install -g --target antigravity,claude shota-kamezawa/agent-toolkit/skills/github-issue-effort
+
+# プロジェクトローカル導入
+apm install --target antigravity,claude shota-kamezawa/agent-toolkit/skills/github-issue-effort
+```
+
+ローカルへクローンして開発・検証する場合は [ルート README](../../README.md#開発目的のローカル導入git-clone) を参照してください。
 
 ## `issue_effort.py` の使い方
 
